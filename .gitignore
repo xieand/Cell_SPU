@@ -1,0 +1,5 @@
+# Active-HDL generated workspace/design/library
+sim/
+library.cfg
+*.asdb
+*.awc
