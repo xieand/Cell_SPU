@@ -14,6 +14,7 @@ module mm_alu
   input  logic [127:0] rs2,
   input  logic [127:0] rs3,
   output logic [127:0] rd,
+  output logic [4:0]   rd_dst,
   output logic         reg_write
 );
 
@@ -184,6 +185,7 @@ module mm_alu
   endfunction
 
   assign rd        = execute(instr, rs1, rs2, rs3);
+  assign rd_dst    = instr[4:0];
   assign reg_write = !(instr[24:23] == 2'b11 && instr[18:15] == OP_NOP);
 
 endmodule

@@ -20,4 +20,35 @@ package mm_pkg;
     OP_SFHS  = 4'b1111
   } r3_op_e;
 
+  typedef logic [24:0] instr_t;
+  typedef logic [4:0] reg_addr_t;
+  typedef logic [127:0] reg_data_t;
+  typedef logic [2:0][4:0] source_addr_t;
+  typedef logic [2:0][127:0] source_data_t;
+  typedef logic [6:0] program_count_t;
+
+  typedef struct packed {
+    logic valid;
+    logic [5:0] pc;
+    instr_t instr;
+  } instruction_slot_t;
+
+  typedef struct packed {
+    instruction_slot_t slot;
+    logic [2:0] source_used;
+    source_addr_t source_addr;
+    source_data_t operands;
+  } decode_slot_t;
+
+  typedef struct packed {
+    logic enable;
+    reg_addr_t addr;
+    reg_data_t data;
+  } reg_write_t;
+
+  typedef struct packed {
+    instruction_slot_t slot;
+    reg_write_t writeback;
+  } execute_slot_t;
+
 endpackage

@@ -6,6 +6,7 @@ module tb_mm_alu;
   logic [24:0]  instr;
   logic [127:0] rs1, rs2, rs3;
   logic [127:0] rd;
+  logic [4:0]   rd_dst;
   logic         reg_write;
 
   mm_alu dut (.*);
@@ -255,13 +256,14 @@ module tb_mm_alu;
     log_line($sformatf("    rs1      = %s", hex128(a)));
     log_line($sformatf("    rs2      = %s", hex128(b)));
     log_line($sformatf("    rs3      = %s", hex128(c)));
-    log_line($sformatf("    expected : rd = %s  reg_write = %b", hex128(exp_rd), exp_we));
-    log_line($sformatf("    actual   : rd = %s  reg_write = %b", hex128(rd), reg_write));
+    log_line($sformatf("    expected : rd = %s  rd_dst = %0d  reg_write = %b", hex128(exp_rd), ins[4:0], exp_we));
+    log_line($sformatf("    actual   : rd = %s  rd_dst = %0d  reg_write = %b", hex128(rd), rd_dst, reg_write));
   endtask
 
-  // The value of rd is only compared when the instruction writes the register file.
-  function automatic bit outputs_match(input logic [127:0] exp_rd, input logic exp_we);
-    return (reg_write === exp_we) && (!exp_we || rd === exp_rd);
+  // Check the encoded destination even for NOP. Check rd only on writes.
+  function automatic bit outputs_match(input logic [4:0] exp_dst,
+                                       input logic [127:0] exp_rd, input logic exp_we);
+    return (rd_dst === exp_dst) && (reg_write === exp_we) && (!exp_we || rd === exp_rd);
   endfunction
 
   task automatic drive(input logic [24:0] ins,
@@ -283,7 +285,7 @@ module tb_mm_alu;
 
     drive(ins, a, b, c);
     ref_model(ins, a, b, c, model_rd, model_we);
-    dut_ok   = outputs_match(golden, golden_we);
+    dut_ok   = outputs_match(ins[4:0], golden, golden_we);
     model_ok = (model_we === golden_we) && (!golden_we || model_rd === golden);
     k        = op_class(ins);
     n_checks++;
@@ -312,7 +314,7 @@ module tb_mm_alu;
     k = op_class(ins);
     n_checks++;
 
-    if (outputs_match(exp_rd, exp_we)) begin
+    if (outputs_match(ins[4:0], exp_rd, exp_we)) begin
       class_pass[k]++;
     end else begin
       class_fail[k]++;
@@ -369,7 +371,7 @@ module tb_mm_alu;
 
     // LI tests. The old value of rd is supplied on rs1.
     a = 128'h0123_4567_89AB_CDEF_FEDC_BA98_7654_3210;
-    directed(enc_li(3'd0, 16'hBEEF, 5'd1), a, '0, '0, 128'h0123_4567_89AB_CDEF_FEDC_BA98_7654_BEEF);
+    directed(enc_li(3'd0, 16'hBEEF, 5'd0), a, '0, '0, 128'h0123_4567_89AB_CDEF_FEDC_BA98_7654_BEEF);
     directed(enc_li(3'd3, 16'hBEEF, 5'd1), a, '0, '0, 128'h0123_4567_89AB_CDEF_BEEF_BA98_7654_3210);
     directed(enc_li(3'd7, 16'hBEEF, 5'd1), a, '0, '0, 128'hBEEF_4567_89AB_CDEF_FEDC_BA98_7654_3210);
     directed(enc_li(3'd5, 16'h0000, 5'd31), '1, '0, '0, 128'hFFFF_FFFF_0000_FFFF_FFFF_FFFF_FFFF_FFFF);
@@ -423,7 +425,7 @@ module tb_mm_alu;
 
     // R3 tests. NOP must leave reg_write low, even with the upper opcode bits set.
     directed(enc_r3(R3_NOP, 5'd2, 5'd1, 5'd3), '1, '1, '1, '0, 1'b0);
-    directed(enc_r3(R3_NOP, 5'd2, 5'd1, 5'd3, 4'b1010), '1, '1, '1, '0, 1'b0);
+    directed(enc_r3(R3_NOP, 5'd2, 5'd1, 5'd31, 4'b1010), '1, '1, '1, '0, 1'b0);
 
     // Bytes are treated as unsigned, so 0x80 vs 0x7F gives 1.
     directed(enc_r3(R3_ABSDB, 5'd2, 5'd1, 5'd3),
