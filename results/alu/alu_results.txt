@@ -1,225 +1,225 @@
 ESE 345 Part 1: multimedia ALU verification
 seed = 345, random vectors per instruction = 2000
 ==================== Directed tests ====================
-[DIRECTED] PASS LI     instr=0000101111101110111100001 (0x017dde1)
+[DIRECTED] PASS LI     instr=101111101110111100000 (0x17dde0 )
     rs1      = 01234567_89abcdef_fedcba98_76543210
     rs2      = 00000000_00000000_00000000_00000000
     rs3      = 00000000_00000000_00000000_00000000
-    expected : rd = 01234567_89abcdef_fedcba98_7654beef  reg_write = 1
-    actual   : rd = 01234567_89abcdef_fedcba98_7654beef  reg_write = 1
-[DIRECTED] PASS LI     instr=0011101111101110111100001 (0x077dde1)
+    expected : rd = 01234567_89abcdef_fedcba98_7654beef  rd_dst = 0  reg_write = 1
+    actual   : rd = 01234567_89abcdef_fedcba98_7654beef  rd_dst = 0  reg_write = 1
+[DIRECTED] PASS LI     instr=11101111101110111100001 (0x77dde1 )
     rs1      = 01234567_89abcdef_fedcba98_76543210
     rs2      = 00000000_00000000_00000000_00000000
     rs3      = 00000000_00000000_00000000_00000000
-    expected : rd = 01234567_89abcdef_beefba98_76543210  reg_write = 1
-    actual   : rd = 01234567_89abcdef_beefba98_76543210  reg_write = 1
-[DIRECTED] PASS LI     instr=0111101111101110111100001 (0x0f7dde1)
+    expected : rd = 01234567_89abcdef_beefba98_76543210  rd_dst = 1  reg_write = 1
+    actual   : rd = 01234567_89abcdef_beefba98_76543210  rd_dst = 1  reg_write = 1
+[DIRECTED] PASS LI     instr=111101111101110111100001 (0xf7dde1 )
     rs1      = 01234567_89abcdef_fedcba98_76543210
     rs2      = 00000000_00000000_00000000_00000000
     rs3      = 00000000_00000000_00000000_00000000
-    expected : rd = beef4567_89abcdef_fedcba98_76543210  reg_write = 1
-    actual   : rd = beef4567_89abcdef_fedcba98_76543210  reg_write = 1
-[DIRECTED] PASS LI     instr=0101000000000000000011111 (0x0a0001f)
+    expected : rd = beef4567_89abcdef_fedcba98_76543210  rd_dst = 1  reg_write = 1
+    actual   : rd = beef4567_89abcdef_fedcba98_76543210  rd_dst = 1  reg_write = 1
+[DIRECTED] PASS LI     instr=101000000000000000011111 (0xa0001f )
     rs1      = ffffffff_ffffffff_ffffffff_ffffffff
     rs2      = 00000000_00000000_00000000_00000000
     rs3      = 00000000_00000000_00000000_00000000
-    expected : rd = ffffffff_0000ffff_ffffffff_ffffffff  reg_write = 1
-    actual   : rd = ffffffff_0000ffff_ffffffff_ffffffff  reg_write = 1
+    expected : rd = ffffffff_0000ffff_ffffffff_ffffffff  rd_dst = 31  reg_write = 1
+    actual   : rd = ffffffff_0000ffff_ffffffff_ffffffff  rd_dst = 31  reg_write = 1
 [DIRECTED] PASS SIMALS instr=1000000011000100000100100 (0x1018824)
     rs1      = 80000000_7fffffff_00000000_00000010
     rs2      = bbbb7fff_66668000_88880005_99990004
     rs3      = aaaa8000_55558000_7777ffff_12340003
-    expected : rd = 80000000_7fffffff_fffffffb_0000001c  reg_write = 1
-    actual   : rd = 80000000_7fffffff_fffffffb_0000001c  reg_write = 1
+    expected : rd = 80000000_7fffffff_fffffffb_0000001c  rd_dst = 4  reg_write = 1
+    actual   : rd = 80000000_7fffffff_fffffffb_0000001c  rd_dst = 4  reg_write = 1
 [DIRECTED] PASS SIMAHS instr=1000100011000100000100100 (0x1118824)
     rs1      = 80000000_7fffffff_00000000_00000010
     rs2      = 7fffbbbb_80006666_00058888_00049999
     rs3      = 8000aaaa_80005555_ffff7777_00031234
-    expected : rd = 80000000_7fffffff_fffffffb_0000001c  reg_write = 1
-    actual   : rd = 80000000_7fffffff_fffffffb_0000001c  reg_write = 1
+    expected : rd = 80000000_7fffffff_fffffffb_0000001c  rd_dst = 4  reg_write = 1
+    actual   : rd = 80000000_7fffffff_fffffffb_0000001c  rd_dst = 4  reg_write = 1
 [DIRECTED] PASS SIMSLS instr=1001000011000100000100100 (0x1218824)
     rs1      = 80000000_7fffffff_00000000_00000010
     rs2      = bbbb7fff_66668000_88880005_99990004
     rs3      = aaaa8000_55558000_7777ffff_12340003
-    expected : rd = bfff8000_3fffffff_00000005_00000004  reg_write = 1
-    actual   : rd = bfff8000_3fffffff_00000005_00000004  reg_write = 1
+    expected : rd = bfff8000_3fffffff_00000005_00000004  rd_dst = 4  reg_write = 1
+    actual   : rd = bfff8000_3fffffff_00000005_00000004  rd_dst = 4  reg_write = 1
 [DIRECTED] PASS SIMSHS instr=1001100011000100000100100 (0x1318824)
     rs1      = 80000000_7fffffff_00000000_00000010
     rs2      = 7fffbbbb_80006666_00058888_00049999
     rs3      = 8000aaaa_80005555_ffff7777_00031234
-    expected : rd = bfff8000_3fffffff_00000005_00000004  reg_write = 1
-    actual   : rd = bfff8000_3fffffff_00000005_00000004  reg_write = 1
+    expected : rd = bfff8000_3fffffff_00000005_00000004  rd_dst = 4  reg_write = 1
+    actual   : rd = bfff8000_3fffffff_00000005_00000004  rd_dst = 4  reg_write = 1
 [DIRECTED] PASS SIMSLS instr=1001000011000100000100100 (0x1218824)
     rs1      = ffffffff_00000000_7fffffff_80000000
     rs2      = 55551234_66667fff_77777fff_88888000
     rs3      = 11110000_22227fff_33338000_44448000
-    expected : rd = ffffffff_c000ffff_7fffffff_80000000  reg_write = 1
-    actual   : rd = ffffffff_c000ffff_7fffffff_80000000  reg_write = 1
+    expected : rd = ffffffff_c000ffff_7fffffff_80000000  rd_dst = 4  reg_write = 1
+    actual   : rd = ffffffff_c000ffff_7fffffff_80000000  rd_dst = 4  reg_write = 1
 [DIRECTED] PASS SLMALS instr=1010000011000100000100100 (0x1418824)
     rs1      = 7fffffff_ffffffff_00000000_00000064
     rs2      = 12345678_80000000_87654321_fffffffd
     rs3      = deadbeef_80000000_cafef00d_00000002
-    expected : rd = 7fffffff_ffffffff_00000000_0000005e  reg_write = 1
-    actual   : rd = 7fffffff_ffffffff_00000000_0000005e  reg_write = 1
+    expected : rd = 7fffffff_ffffffff_00000000_0000005e  rd_dst = 4  reg_write = 1
+    actual   : rd = 7fffffff_ffffffff_00000000_0000005e  rd_dst = 4  reg_write = 1
 [DIRECTED] PASS SLMSLS instr=1011000011000100000100100 (0x1618824)
     rs1      = 7fffffff_ffffffff_00000000_00000064
     rs2      = 12345678_80000000_87654321_fffffffd
     rs3      = deadbeef_80000000_cafef00d_00000002
-    expected : rd = 3fffffff_ffffffff_00000000_0000006a  reg_write = 1
-    actual   : rd = 3fffffff_ffffffff_00000000_0000006a  reg_write = 1
+    expected : rd = 3fffffff_ffffffff_00000000_0000006a  rd_dst = 4  reg_write = 1
+    actual   : rd = 3fffffff_ffffffff_00000000_0000006a  rd_dst = 4  reg_write = 1
 [DIRECTED] PASS SLMAHS instr=1010100011000100000100100 (0x1518824)
     rs1      = ffffffff_ffffff00_80000000_00000000
     rs2      = 00000010_cccccccc_7fffffff_dddddddd
     rs3      = 00000010_aaaaaaaa_80000000_bbbbbbbb
-    expected : rd = 00000000_00000000_80000000_00000000  reg_write = 1
-    actual   : rd = 00000000_00000000_80000000_00000000  reg_write = 1
+    expected : rd = 00000000_00000000_80000000_00000000  rd_dst = 4  reg_write = 1
+    actual   : rd = 00000000_00000000_80000000_00000000  rd_dst = 4  reg_write = 1
 [DIRECTED] PASS SLMSHS instr=1011100011000100000100100 (0x1718824)
     rs1      = 7fffffff_ffffffff_80000000_00000000
     rs2      = 7fffffff_33333333_80000000_44444444
     rs3      = 80000000_11111111_80000000_22222222
-    expected : rd = 7fffffff_ffffffff_80000000_00000000  reg_write = 1
-    actual   : rd = 7fffffff_ffffffff_80000000_00000000  reg_write = 1
+    expected : rd = 7fffffff_ffffffff_80000000_00000000  rd_dst = 4  reg_write = 1
+    actual   : rd = 7fffffff_ffffffff_80000000_00000000  rd_dst = 4  reg_write = 1
 [DIRECTED] PASS NOP    instr=1100000000000100000100011 (0x1800823)
     rs1      = ffffffff_ffffffff_ffffffff_ffffffff
     rs2      = ffffffff_ffffffff_ffffffff_ffffffff
     rs3      = ffffffff_ffffffff_ffffffff_ffffffff
-    expected : rd = 00000000_00000000_00000000_00000000  reg_write = 0
-    actual   : rd = 00000000_00000000_00000000_00000000  reg_write = 0
-[DIRECTED] PASS NOP    instr=1110100000000100000100011 (0x1d00823)
+    expected : rd = 00000000_00000000_00000000_00000000  rd_dst = 3  reg_write = 0
+    actual   : rd = 00000000_00000000_00000000_00000000  rd_dst = 3  reg_write = 0
+[DIRECTED] PASS NOP    instr=1110100000000100000111111 (0x1d0083f)
     rs1      = ffffffff_ffffffff_ffffffff_ffffffff
     rs2      = ffffffff_ffffffff_ffffffff_ffffffff
     rs3      = ffffffff_ffffffff_ffffffff_ffffffff
-    expected : rd = 00000000_00000000_00000000_00000000  reg_write = 0
-    actual   : rd = 00000000_00000000_00000000_00000000  reg_write = 0
+    expected : rd = 00000000_00000000_00000000_00000000  rd_dst = 31  reg_write = 0
+    actual   : rd = 00000000_00000000_00000000_00000000  rd_dst = 31  reg_write = 0
 [DIRECTED] PASS ABSDB  instr=1100000001000100000100011 (0x1808823)
     rs1      = 00ff1080_7f01050a_ff0064c8_3344aa55
     rs2      = ff00207f_80010a05_ff01c864_443355aa
     rs3      = 00000000_00000000_00000000_00000000
-    expected : rd = ffff1001_01000505_00016464_11115555  reg_write = 1
-    actual   : rd = ffff1001_01000505_00016464_11115555  reg_write = 1
+    expected : rd = ffff1001_01000505_00016464_11115555  rd_dst = 3  reg_write = 1
+    actual   : rd = ffff1001_01000505_00016464_11115555  rd_dst = 3  reg_write = 1
 [DIRECTED] PASS AU     instr=1100000010000100000100011 (0x1810823)
     rs1      = ffffffff_00000001_80000000_12345678
     rs2      = 00000002_ffffffff_80000000_11111111
     rs3      = 00000000_00000000_00000000_00000000
-    expected : rd = 00000001_00000000_00000000_23456789  reg_write = 1
-    actual   : rd = 00000001_00000000_00000000_23456789  reg_write = 1
+    expected : rd = 00000001_00000000_00000000_23456789  rd_dst = 3  reg_write = 1
+    actual   : rd = 00000001_00000000_00000000_23456789  rd_dst = 3  reg_write = 1
 [DIRECTED] PASS CNT1W  instr=1100000011000100000100011 (0x1818823)
     rs1      = ffffffff_00000000_80000001_f0f01234
     rs2      = 00000000_00000000_00000000_00000000
     rs3      = 00000000_00000000_00000000_00000000
-    expected : rd = 00000020_00000000_00000002_0000000d  reg_write = 1
-    actual   : rd = 00000020_00000000_00000002_0000000d  reg_write = 1
+    expected : rd = 00000020_00000000_00000002_0000000d  rd_dst = 3  reg_write = 1
+    actual   : rd = 00000020_00000000_00000002_0000000d  rd_dst = 3  reg_write = 1
 [DIRECTED] PASS AHS    instr=1100000100000100000100011 (0x1820823)
     rs1      = 7fff8000_0001ffff_4000c000_12348001
     rs2      = 0001ffff_00020001_4000c000_edccffff
     rs3      = 00000000_00000000_00000000_00000000
-    expected : rd = 7fff8000_00030000_7fff8000_00008000  reg_write = 1
-    actual   : rd = 7fff8000_00030000_7fff8000_00008000  reg_write = 1
+    expected : rd = 7fff8000_00030000_7fff8000_00008000  rd_dst = 3  reg_write = 1
+    actual   : rd = 7fff8000_00030000_7fff8000_00008000  rd_dst = 3  reg_write = 1
 [DIRECTED] PASS AND    instr=1100000101000100000100011 (0x1828823)
     rs1      = ffff0000_aaaa5555_12345678_9abcdef0
     rs2      = 0f0fffff_5555ffff_ffff0000_f0f00f0f
     rs3      = 00000000_00000000_00000000_00000000
-    expected : rd = 0f0f0000_00005555_12340000_90b00e00  reg_write = 1
-    actual   : rd = 0f0f0000_00005555_12340000_90b00e00  reg_write = 1
+    expected : rd = 0f0f0000_00005555_12340000_90b00e00  rd_dst = 3  reg_write = 1
+    actual   : rd = 0f0f0000_00005555_12340000_90b00e00  rd_dst = 3  reg_write = 1
 [DIRECTED] PASS OR     instr=1100001011000100000100011 (0x1858823)
     rs1      = ffff0000_aaaa5555_12345678_9abcdef0
     rs2      = 0f0fffff_5555ffff_ffff0000_f0f00f0f
     rs3      = 00000000_00000000_00000000_00000000
-    expected : rd = ffffffff_ffffffff_ffff5678_fafcdfff  reg_write = 1
-    actual   : rd = ffffffff_ffffffff_ffff5678_fafcdfff  reg_write = 1
+    expected : rd = ffffffff_ffffffff_ffff5678_fafcdfff  rd_dst = 3  reg_write = 1
+    actual   : rd = ffffffff_ffffffff_ffff5678_fafcdfff  rd_dst = 3  reg_write = 1
 [DIRECTED] PASS BCW    instr=1100000110000100000100011 (0x1830823)
     rs1      = 11111111_22222222_33333333_deadbeef
     rs2      = 00000000_00000000_00000000_00000000
     rs3      = 00000000_00000000_00000000_00000000
-    expected : rd = deadbeef_deadbeef_deadbeef_deadbeef  reg_write = 1
-    actual   : rd = deadbeef_deadbeef_deadbeef_deadbeef  reg_write = 1
+    expected : rd = deadbeef_deadbeef_deadbeef_deadbeef  rd_dst = 3  reg_write = 1
+    actual   : rd = deadbeef_deadbeef_deadbeef_deadbeef  rd_dst = 3  reg_write = 1
 [DIRECTED] PASS MAXWS  instr=1100000111000100000100011 (0x1838823)
     rs1      = 80000000_7fffffff_ffffffff_00000005
     rs2      = 7fffffff_80000000_00000001_fffffffb
     rs3      = 00000000_00000000_00000000_00000000
-    expected : rd = 7fffffff_7fffffff_00000001_00000005  reg_write = 1
-    actual   : rd = 7fffffff_7fffffff_00000001_00000005  reg_write = 1
+    expected : rd = 7fffffff_7fffffff_00000001_00000005  rd_dst = 3  reg_write = 1
+    actual   : rd = 7fffffff_7fffffff_00000001_00000005  rd_dst = 3  reg_write = 1
 [DIRECTED] PASS MINWS  instr=1100001000000100000100011 (0x1840823)
     rs1      = 80000000_7fffffff_ffffffff_00000005
     rs2      = 7fffffff_80000000_00000001_fffffffb
     rs3      = 00000000_00000000_00000000_00000000
-    expected : rd = 80000000_80000000_ffffffff_fffffffb  reg_write = 1
-    actual   : rd = 80000000_80000000_ffffffff_fffffffb  reg_write = 1
+    expected : rd = 80000000_80000000_ffffffff_fffffffb  rd_dst = 3  reg_write = 1
+    actual   : rd = 80000000_80000000_ffffffff_fffffffb  rd_dst = 3  reg_write = 1
 [DIRECTED] PASS MLHU   instr=1100001001000100000100011 (0x1848823)
     rs1      = aaaaffff_00000002_12340100_ffff0000
     rs2      = bbbbffff_00000003_56780100_ffff1234
     rs3      = 00000000_00000000_00000000_00000000
-    expected : rd = fffe0001_00000006_00010000_00000000  reg_write = 1
-    actual   : rd = fffe0001_00000006_00010000_00000000  reg_write = 1
+    expected : rd = fffe0001_00000006_00010000_00000000  rd_dst = 3  reg_write = 1
+    actual   : rd = fffe0001_00000006_00010000_00000000  rd_dst = 3  reg_write = 1
 [DIRECTED] PASS MLHCU  instr=1100001010111110000100011 (0x1857c23)
     rs1      = abcdffff_00000002_00000000_ffff0001
     rs2      = ffffffff_ffffffff_ffffffff_ffffffff
     rs3      = 00000000_00000000_00000000_00000000
-    expected : rd = 001effe1_0000003e_00000000_0000001f  reg_write = 1
-    actual   : rd = 001effe1_0000003e_00000000_0000001f  reg_write = 1
+    expected : rd = 001effe1_0000003e_00000000_0000001f  rd_dst = 3  reg_write = 1
+    actual   : rd = 001effe1_0000003e_00000000_0000001f  rd_dst = 3  reg_write = 1
 [DIRECTED] PASS MLHCU  instr=1100001010001110000100011 (0x1851c23)
     rs1      = 00000003_00000000_ffff0000_11111000
     rs2      = ffffffff_ffffffff_ffffffff_ffffffff
     rs3      = 00000000_00000000_00000000_00000000
-    expected : rd = 00000015_00000000_00000000_00007000  reg_write = 1
-    actual   : rd = 00000015_00000000_00000000_00007000  reg_write = 1
+    expected : rd = 00000015_00000000_00000000_00007000  rd_dst = 3  reg_write = 1
+    actual   : rd = 00000015_00000000_00000000_00007000  rd_dst = 3  reg_write = 1
 [DIRECTED] PASS CNTLZ  instr=1100001100000100000100011 (0x1860823)
     rs1      = 00000000_00000001_80000000_0000ffff
     rs2      = 00000000_00000000_00000000_00000000
     rs3      = 00000000_00000000_00000000_00000000
-    expected : rd = 00000020_0000001f_00000000_00000010  reg_write = 1
-    actual   : rd = 00000020_0000001f_00000000_00000010  reg_write = 1
+    expected : rd = 00000020_0000001f_00000000_00000010  rd_dst = 3  reg_write = 1
+    actual   : rd = 00000020_0000001f_00000000_00000010  rd_dst = 3  reg_write = 1
 [DIRECTED] PASS ROTW   instr=1100001101000100000100011 (0x1868823)
     rs1      = 12345678_12345678_00000001_80000001
     rs2      = ffffffe0_00000004_00000021_0000001f
     rs3      = 00000000_00000000_00000000_00000000
-    expected : rd = 12345678_81234567_80000000_00000003  reg_write = 1
-    actual   : rd = 12345678_81234567_80000000_00000003  reg_write = 1
+    expected : rd = 12345678_81234567_80000000_00000003  rd_dst = 3  reg_write = 1
+    actual   : rd = 12345678_81234567_80000000_00000003  rd_dst = 3  reg_write = 1
 [DIRECTED] PASS SFWU   instr=1100001110000100000100011 (0x1870823)
     rs1      = 00000001_00000005_ffffffff_00000000
     rs2      = 00000000_00000003_00000000_ffffffff
     rs3      = 00000000_00000000_00000000_00000000
-    expected : rd = ffffffff_fffffffe_00000001_ffffffff  reg_write = 1
-    actual   : rd = ffffffff_fffffffe_00000001_ffffffff  reg_write = 1
+    expected : rd = ffffffff_fffffffe_00000001_ffffffff  rd_dst = 3  reg_write = 1
+    actual   : rd = ffffffff_fffffffe_00000001_ffffffff  rd_dst = 3  reg_write = 1
 [DIRECTED] PASS SFHS   instr=1100001111000100000100011 (0x1878823)
     rs1      = 0001ffff_00058000_7fff0001_00001234
     rs2      = 80007fff_00030000_80000001_80002234
     rs3      = 00000000_00000000_00000000_00000000
-    expected : rd = 80007fff_fffe7fff_80000000_80001000  reg_write = 1
-    actual   : rd = 80007fff_fffe7fff_80000000_80001000  reg_write = 1
+    expected : rd = 80007fff_fffe7fff_80000000_80001000  rd_dst = 3  reg_write = 1
+    actual   : rd = 80007fff_fffe7fff_80000000_80001000  rd_dst = 3  reg_write = 1
 [DIRECTED] PASS AU     instr=1111110010000100000100011 (0x1f90823)
     rs1      = ffffffff_00000001_80000000_12345678
     rs2      = 00000002_ffffffff_80000000_11111111
     rs3      = 00000000_00000000_00000000_00000000
-    expected : rd = 00000001_00000000_00000000_23456789  reg_write = 1
-    actual   : rd = 00000001_00000000_00000000_23456789  reg_write = 1
+    expected : rd = 00000001_00000000_00000000_23456789  rd_dst = 3  reg_write = 1
+    actual   : rd = 00000001_00000000_00000000_23456789  rd_dst = 3  reg_write = 1
 ==================== Random tests ======================
 ==================== Summary ===========================
 instr    pass   fail
-LI       2004      0
-SIMALS   2001      0
-SIMAHS   2001      0
-SIMSLS   2002      0
-SIMSHS   2001      0
-SLMALS   2001      0
-SLMAHS   2001      0
-SLMSLS   2001      0
-SLMSHS   2001      0
-NOP      2002      0
-ABSDB    2001      0
-AU       2002      0
-CNT1W    2001      0
-AHS      2001      0
-AND      2001      0
-BCW      2001      0
-MAXWS    2001      0
-MINWS    2001      0
-MLHU     2001      0
-MLHCU    2002      0
-OR       2001      0
-CNTLZ    2001      0
-ROTW     2001      0
-SFWU     2001      0
-SFHS     2001      0
+LI     2004   0
+SIMALS 2001   0
+SIMAHS 2001   0
+SIMSLS 2002   0
+SIMSHS 2001   0
+SLMALS 2001   0
+SLMAHS 2001   0
+SLMSLS 2001   0
+SLMSHS 2001   0
+NOP    2002   0
+ABSDB  2001   0
+AU     2002   0
+CNT1W  2001   0
+AHS    2001   0
+AND    2001   0
+BCW    2001   0
+MAXWS  2001   0
+MINWS  2001   0
+MLHU   2001   0
+MLHCU  2002   0
+OR     2001   0
+CNTLZ  2001   0
+ROTW   2001   0
+SFWU   2001   0
+SFHS   2001   0
 total checks = 50032, errors = 0
 RESULT: PASS

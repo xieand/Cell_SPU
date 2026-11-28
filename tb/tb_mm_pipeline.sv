@@ -114,7 +114,7 @@ module tb_mm_pipeline;
   endtask
 
   initial begin
-    string program_path, expected_path, results_path, token;
+    string program_path, expected_path, results_path, waveform_path, token;
     int program_fd, expected_fd, size, cycle, read_status;
     bit smoke;
     smoke = !$value$plusargs("program=%s", program_path);
@@ -156,6 +156,13 @@ module tb_mm_pipeline;
     read_status = $fscanf(expected_fd, "%s", token);
     check(read_status != 1, "Expected file has extra register values");
     $fclose(expected_fd);
+
+    if ($value$plusargs("waveform=%s", waveform_path)) begin
+      check(waveform_path != program_path && waveform_path != expected_path &&
+            waveform_path != results_path, "Waveform path must differ from the program, expected, and results paths");
+      $dumpfile(waveform_path);
+      $dumpvars(0, tb_mm_pipeline);
+    end
 
     for (int i = 0; i < size; i++) begin
       @(negedge clk);

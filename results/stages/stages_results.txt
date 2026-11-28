@@ -1,0 +1,536 @@
+ESE 345 Part 2 stage verification
+Operand masks list rs3, rs2, rs1 from left to right.
+
+=== Reset ===
+[PASS] Reset clears stage valid bits and disables writeback
+  expected IF/ID.valid=0 ID/EXE.valid=0 EXE/WB.valid=0 WB.enable=0
+  actual   IF/ID.valid=0 ID/EXE.valid=0 EXE/WB.valid=0 WB.enable=0
+
+=== Instruction decoding ===
+[PASS] LI reads old rd
+  expected source_used=001 rs1_addr=31
+  actual   source_used=001 rs1_addr=31
+[PASS] R4 source decode, mode 0
+  expected source_used=111 rs1_addr=0 rs2_addr=31 rs3_addr=17
+  actual   source_used=111 rs1_addr=0 rs2_addr=31 rs3_addr=17
+[PASS] R4 source decode, mode 1
+  expected source_used=111 rs1_addr=0 rs2_addr=31 rs3_addr=17
+  actual   source_used=111 rs1_addr=0 rs2_addr=31 rs3_addr=17
+[PASS] R4 source decode, mode 2
+  expected source_used=111 rs1_addr=0 rs2_addr=31 rs3_addr=17
+  actual   source_used=111 rs1_addr=0 rs2_addr=31 rs3_addr=17
+[PASS] R4 source decode, mode 3
+  expected source_used=111 rs1_addr=0 rs2_addr=31 rs3_addr=17
+  actual   source_used=111 rs1_addr=0 rs2_addr=31 rs3_addr=17
+[PASS] R4 source decode, mode 4
+  expected source_used=111 rs1_addr=0 rs2_addr=31 rs3_addr=17
+  actual   source_used=111 rs1_addr=0 rs2_addr=31 rs3_addr=17
+[PASS] R4 source decode, mode 5
+  expected source_used=111 rs1_addr=0 rs2_addr=31 rs3_addr=17
+  actual   source_used=111 rs1_addr=0 rs2_addr=31 rs3_addr=17
+[PASS] R4 source decode, mode 6
+  expected source_used=111 rs1_addr=0 rs2_addr=31 rs3_addr=17
+  actual   source_used=111 rs1_addr=0 rs2_addr=31 rs3_addr=17
+[PASS] R4 source decode, mode 7
+  expected source_used=111 rs1_addr=0 rs2_addr=31 rs3_addr=17
+  actual   source_used=111 rs1_addr=0 rs2_addr=31 rs3_addr=17
+[PASS] R3 source decode, opcode 0
+  expected source_used=000 rs1_addr=0 rs2_addr=31
+  actual   source_used=000 rs1_addr=0 rs2_addr=31
+[PASS] R3 source decode, opcode 1
+  expected source_used=011 rs1_addr=0 rs2_addr=31
+  actual   source_used=011 rs1_addr=0 rs2_addr=31
+[PASS] R3 source decode, opcode 2
+  expected source_used=011 rs1_addr=0 rs2_addr=31
+  actual   source_used=011 rs1_addr=0 rs2_addr=31
+[PASS] R3 source decode, opcode 3
+  expected source_used=001 rs1_addr=0 rs2_addr=31
+  actual   source_used=001 rs1_addr=0 rs2_addr=31
+[PASS] R3 source decode, opcode 4
+  expected source_used=011 rs1_addr=0 rs2_addr=31
+  actual   source_used=011 rs1_addr=0 rs2_addr=31
+[PASS] R3 source decode, opcode 5
+  expected source_used=011 rs1_addr=0 rs2_addr=31
+  actual   source_used=011 rs1_addr=0 rs2_addr=31
+[PASS] R3 source decode, opcode 6
+  expected source_used=001 rs1_addr=0 rs2_addr=31
+  actual   source_used=001 rs1_addr=0 rs2_addr=31
+[PASS] R3 source decode, opcode 7
+  expected source_used=011 rs1_addr=0 rs2_addr=31
+  actual   source_used=011 rs1_addr=0 rs2_addr=31
+[PASS] R3 source decode, opcode 8
+  expected source_used=011 rs1_addr=0 rs2_addr=31
+  actual   source_used=011 rs1_addr=0 rs2_addr=31
+[PASS] R3 source decode, opcode 9
+  expected source_used=011 rs1_addr=0 rs2_addr=31
+  actual   source_used=011 rs1_addr=0 rs2_addr=31
+[PASS] R3 source decode, opcode 10
+  expected source_used=001 rs1_addr=0 rs2_addr=31
+  actual   source_used=001 rs1_addr=0 rs2_addr=31
+[PASS] R3 source decode, opcode 11
+  expected source_used=011 rs1_addr=0 rs2_addr=31
+  actual   source_used=011 rs1_addr=0 rs2_addr=31
+[PASS] R3 source decode, opcode 12
+  expected source_used=001 rs1_addr=0 rs2_addr=31
+  actual   source_used=001 rs1_addr=0 rs2_addr=31
+[PASS] R3 source decode, opcode 13
+  expected source_used=011 rs1_addr=0 rs2_addr=31
+  actual   source_used=011 rs1_addr=0 rs2_addr=31
+[PASS] R3 source decode, opcode 14
+  expected source_used=011 rs1_addr=0 rs2_addr=31
+  actual   source_used=011 rs1_addr=0 rs2_addr=31
+[PASS] R3 source decode, opcode 15
+  expected source_used=011 rs1_addr=0 rs2_addr=31
+  actual   source_used=011 rs1_addr=0 rs2_addr=31
+
+=== Register reads, forwarding, and execute result ===
+[PASS] ID bypasses r0 on both matching ports
+  expected id_forwarded=101 reg_reads rs1=0x0 rs2=0x0 rs3=0x0
+  actual   id_forwarded=101 reg_reads rs1=0x0 rs2=0x0 rs3=0x0
+[PASS] ID captures the resolved operands
+  expected rs1=0x7 rs2=0x0 rs3=0x7
+  actual   rs1=0x7 rs2=0x0 rs3=0x7
+[PASS] EXE bypasses the remaining operand
+  expected exe_forwarded=010 rs1=0x7 rs2=0x3 rs3=0x7
+  actual   exe_forwarded=010 rs1=0x7 rs2=0x3 rs3=0x7
+[PASS] EXE registers the R4 multiply-add result (7 + 3 * 7) and destination
+  expected EXE/WB.pc=7 WB.enable=1 WB.rd=r5 WB.data=0x1c
+  actual   EXE/WB.pc=7 WB.enable=1 WB.rd=r5 WB.data=0x1c
+[PASS] All register read ports see committed data
+  expected rs1=0x7 rs2=0x3 rs3=0x7
+  actual   rs1=0x7 rs2=0x3 rs3=0x7
+[PASS] Newer EXE bypass overrides both captured matches
+  expected exe_forwarded=101 rs1=0x9 rs2=0x3 rs3=0x9
+  actual   exe_forwarded=101 rs1=0x9 rs2=0x3 rs3=0x9
+
+=== Forwarding and writeback controls ===
+[PASS] Disabled producer cannot forward
+  expected exe_forwarded=000
+  actual   exe_forwarded=000
+[PASS] NOP ignores matching encoded sources
+  expected id_forwarded=000
+  actual   id_forwarded=000
+[PASS] Valid NOP cannot write
+  expected EXE/WB.valid=1 WB.enable=0
+  actual   EXE/WB.valid=1 WB.enable=0
+[PASS] Disabled write preserves the register
+  expected r31 read=0x3
+  actual   r31 read=0x3
+[PASS] Invalid consumer cannot select a bypass
+  expected id_forwarded=000
+  actual   id_forwarded=000
+[PASS] Invalid LI slot cannot write
+  expected EXE/WB.valid=0 WB.enable=0
+  actual   EXE/WB.valid=0 WB.enable=0
+[PASS] Three independent register reads
+  expected rs1=0x7 rs2=0x13 rs3=0x17
+  actual   rs1=0x7 rs2=0x13 rs3=0x17
+
+=== 64-slot instruction buffer ===
+[PASS] Fetch at address 0
+  expected IF.valid=1 IF.pc=0 IF.instr=0x017ddff
+  actual   IF.valid=1 IF.pc=0 IF.instr=0x017ddff
+[PASS] IF/ID captures address 0
+  expected IF/ID.valid=1 IF/ID.pc=0
+  actual   IF/ID.valid=1 IF/ID.pc=0
+[PASS] Fetch at address 1
+  expected IF.valid=1 IF.pc=1 IF.instr=0x1f87c1f
+  actual   IF.valid=1 IF.pc=1 IF.instr=0x1f87c1f
+[PASS] IF/ID captures address 1
+  expected IF/ID.valid=1 IF/ID.pc=1
+  actual   IF/ID.valid=1 IF/ID.pc=1
+[PASS] Fetch at address 2
+  expected IF.valid=1 IF.pc=2 IF.instr=0x1f87c1f
+  actual   IF.valid=1 IF.pc=2 IF.instr=0x1f87c1f
+[PASS] IF/ID captures address 2
+  expected IF/ID.valid=1 IF/ID.pc=2
+  actual   IF/ID.valid=1 IF/ID.pc=2
+[PASS] Fetch at address 3
+  expected IF.valid=1 IF.pc=3 IF.instr=0x1f87c1f
+  actual   IF.valid=1 IF.pc=3 IF.instr=0x1f87c1f
+[PASS] IF/ID captures address 3
+  expected IF/ID.valid=1 IF/ID.pc=3
+  actual   IF/ID.valid=1 IF/ID.pc=3
+[PASS] Fetch at address 4
+  expected IF.valid=1 IF.pc=4 IF.instr=0x1f87c1f
+  actual   IF.valid=1 IF.pc=4 IF.instr=0x1f87c1f
+[PASS] IF/ID captures address 4
+  expected IF/ID.valid=1 IF/ID.pc=4
+  actual   IF/ID.valid=1 IF/ID.pc=4
+[PASS] Fetch at address 5
+  expected IF.valid=1 IF.pc=5 IF.instr=0x1f87c1f
+  actual   IF.valid=1 IF.pc=5 IF.instr=0x1f87c1f
+[PASS] IF/ID captures address 5
+  expected IF/ID.valid=1 IF/ID.pc=5
+  actual   IF/ID.valid=1 IF/ID.pc=5
+[PASS] Fetch at address 6
+  expected IF.valid=1 IF.pc=6 IF.instr=0x1f87c1f
+  actual   IF.valid=1 IF.pc=6 IF.instr=0x1f87c1f
+[PASS] IF/ID captures address 6
+  expected IF/ID.valid=1 IF/ID.pc=6
+  actual   IF/ID.valid=1 IF/ID.pc=6
+[PASS] Fetch at address 7
+  expected IF.valid=1 IF.pc=7 IF.instr=0x1f87c1f
+  actual   IF.valid=1 IF.pc=7 IF.instr=0x1f87c1f
+[PASS] IF/ID captures address 7
+  expected IF/ID.valid=1 IF/ID.pc=7
+  actual   IF/ID.valid=1 IF/ID.pc=7
+[PASS] Fetch at address 8
+  expected IF.valid=1 IF.pc=8 IF.instr=0x1f87c1f
+  actual   IF.valid=1 IF.pc=8 IF.instr=0x1f87c1f
+[PASS] IF/ID captures address 8
+  expected IF/ID.valid=1 IF/ID.pc=8
+  actual   IF/ID.valid=1 IF/ID.pc=8
+[PASS] Fetch at address 9
+  expected IF.valid=1 IF.pc=9 IF.instr=0x1f87c1f
+  actual   IF.valid=1 IF.pc=9 IF.instr=0x1f87c1f
+[PASS] IF/ID captures address 9
+  expected IF/ID.valid=1 IF/ID.pc=9
+  actual   IF/ID.valid=1 IF/ID.pc=9
+[PASS] Fetch at address 10
+  expected IF.valid=1 IF.pc=10 IF.instr=0x1f87c1f
+  actual   IF.valid=1 IF.pc=10 IF.instr=0x1f87c1f
+[PASS] IF/ID captures address 10
+  expected IF/ID.valid=1 IF/ID.pc=10
+  actual   IF/ID.valid=1 IF/ID.pc=10
+[PASS] Fetch at address 11
+  expected IF.valid=1 IF.pc=11 IF.instr=0x1f87c1f
+  actual   IF.valid=1 IF.pc=11 IF.instr=0x1f87c1f
+[PASS] IF/ID captures address 11
+  expected IF/ID.valid=1 IF/ID.pc=11
+  actual   IF/ID.valid=1 IF/ID.pc=11
+[PASS] Fetch at address 12
+  expected IF.valid=1 IF.pc=12 IF.instr=0x1f87c1f
+  actual   IF.valid=1 IF.pc=12 IF.instr=0x1f87c1f
+[PASS] IF/ID captures address 12
+  expected IF/ID.valid=1 IF/ID.pc=12
+  actual   IF/ID.valid=1 IF/ID.pc=12
+[PASS] Fetch at address 13
+  expected IF.valid=1 IF.pc=13 IF.instr=0x1f87c1f
+  actual   IF.valid=1 IF.pc=13 IF.instr=0x1f87c1f
+[PASS] IF/ID captures address 13
+  expected IF/ID.valid=1 IF/ID.pc=13
+  actual   IF/ID.valid=1 IF/ID.pc=13
+[PASS] Fetch at address 14
+  expected IF.valid=1 IF.pc=14 IF.instr=0x1f87c1f
+  actual   IF.valid=1 IF.pc=14 IF.instr=0x1f87c1f
+[PASS] IF/ID captures address 14
+  expected IF/ID.valid=1 IF/ID.pc=14
+  actual   IF/ID.valid=1 IF/ID.pc=14
+[PASS] Fetch at address 15
+  expected IF.valid=1 IF.pc=15 IF.instr=0x1f87c1f
+  actual   IF.valid=1 IF.pc=15 IF.instr=0x1f87c1f
+[PASS] IF/ID captures address 15
+  expected IF/ID.valid=1 IF/ID.pc=15
+  actual   IF/ID.valid=1 IF/ID.pc=15
+[PASS] Fetch at address 16
+  expected IF.valid=1 IF.pc=16 IF.instr=0x1f87c1f
+  actual   IF.valid=1 IF.pc=16 IF.instr=0x1f87c1f
+[PASS] IF/ID captures address 16
+  expected IF/ID.valid=1 IF/ID.pc=16
+  actual   IF/ID.valid=1 IF/ID.pc=16
+[PASS] Fetch at address 17
+  expected IF.valid=1 IF.pc=17 IF.instr=0x1f87c1f
+  actual   IF.valid=1 IF.pc=17 IF.instr=0x1f87c1f
+[PASS] IF/ID captures address 17
+  expected IF/ID.valid=1 IF/ID.pc=17
+  actual   IF/ID.valid=1 IF/ID.pc=17
+[PASS] Fetch at address 18
+  expected IF.valid=1 IF.pc=18 IF.instr=0x1f87c1f
+  actual   IF.valid=1 IF.pc=18 IF.instr=0x1f87c1f
+[PASS] IF/ID captures address 18
+  expected IF/ID.valid=1 IF/ID.pc=18
+  actual   IF/ID.valid=1 IF/ID.pc=18
+[PASS] Fetch at address 19
+  expected IF.valid=1 IF.pc=19 IF.instr=0x1f87c1f
+  actual   IF.valid=1 IF.pc=19 IF.instr=0x1f87c1f
+[PASS] IF/ID captures address 19
+  expected IF/ID.valid=1 IF/ID.pc=19
+  actual   IF/ID.valid=1 IF/ID.pc=19
+[PASS] Fetch at address 20
+  expected IF.valid=1 IF.pc=20 IF.instr=0x1f87c1f
+  actual   IF.valid=1 IF.pc=20 IF.instr=0x1f87c1f
+[PASS] IF/ID captures address 20
+  expected IF/ID.valid=1 IF/ID.pc=20
+  actual   IF/ID.valid=1 IF/ID.pc=20
+[PASS] Fetch at address 21
+  expected IF.valid=1 IF.pc=21 IF.instr=0x1f87c1f
+  actual   IF.valid=1 IF.pc=21 IF.instr=0x1f87c1f
+[PASS] IF/ID captures address 21
+  expected IF/ID.valid=1 IF/ID.pc=21
+  actual   IF/ID.valid=1 IF/ID.pc=21
+[PASS] Fetch at address 22
+  expected IF.valid=1 IF.pc=22 IF.instr=0x1f87c1f
+  actual   IF.valid=1 IF.pc=22 IF.instr=0x1f87c1f
+[PASS] IF/ID captures address 22
+  expected IF/ID.valid=1 IF/ID.pc=22
+  actual   IF/ID.valid=1 IF/ID.pc=22
+[PASS] Fetch at address 23
+  expected IF.valid=1 IF.pc=23 IF.instr=0x1f87c1f
+  actual   IF.valid=1 IF.pc=23 IF.instr=0x1f87c1f
+[PASS] IF/ID captures address 23
+  expected IF/ID.valid=1 IF/ID.pc=23
+  actual   IF/ID.valid=1 IF/ID.pc=23
+[PASS] Fetch at address 24
+  expected IF.valid=1 IF.pc=24 IF.instr=0x1f87c1f
+  actual   IF.valid=1 IF.pc=24 IF.instr=0x1f87c1f
+[PASS] IF/ID captures address 24
+  expected IF/ID.valid=1 IF/ID.pc=24
+  actual   IF/ID.valid=1 IF/ID.pc=24
+[PASS] Fetch at address 25
+  expected IF.valid=1 IF.pc=25 IF.instr=0x1f87c1f
+  actual   IF.valid=1 IF.pc=25 IF.instr=0x1f87c1f
+[PASS] IF/ID captures address 25
+  expected IF/ID.valid=1 IF/ID.pc=25
+  actual   IF/ID.valid=1 IF/ID.pc=25
+[PASS] Fetch at address 26
+  expected IF.valid=1 IF.pc=26 IF.instr=0x1f87c1f
+  actual   IF.valid=1 IF.pc=26 IF.instr=0x1f87c1f
+[PASS] IF/ID captures address 26
+  expected IF/ID.valid=1 IF/ID.pc=26
+  actual   IF/ID.valid=1 IF/ID.pc=26
+[PASS] Fetch at address 27
+  expected IF.valid=1 IF.pc=27 IF.instr=0x1f87c1f
+  actual   IF.valid=1 IF.pc=27 IF.instr=0x1f87c1f
+[PASS] IF/ID captures address 27
+  expected IF/ID.valid=1 IF/ID.pc=27
+  actual   IF/ID.valid=1 IF/ID.pc=27
+[PASS] Fetch at address 28
+  expected IF.valid=1 IF.pc=28 IF.instr=0x1f87c1f
+  actual   IF.valid=1 IF.pc=28 IF.instr=0x1f87c1f
+[PASS] IF/ID captures address 28
+  expected IF/ID.valid=1 IF/ID.pc=28
+  actual   IF/ID.valid=1 IF/ID.pc=28
+[PASS] Fetch at address 29
+  expected IF.valid=1 IF.pc=29 IF.instr=0x1f87c1f
+  actual   IF.valid=1 IF.pc=29 IF.instr=0x1f87c1f
+[PASS] IF/ID captures address 29
+  expected IF/ID.valid=1 IF/ID.pc=29
+  actual   IF/ID.valid=1 IF/ID.pc=29
+[PASS] Fetch at address 30
+  expected IF.valid=1 IF.pc=30 IF.instr=0x1f87c1f
+  actual   IF.valid=1 IF.pc=30 IF.instr=0x1f87c1f
+[PASS] IF/ID captures address 30
+  expected IF/ID.valid=1 IF/ID.pc=30
+  actual   IF/ID.valid=1 IF/ID.pc=30
+[PASS] Fetch at address 31
+  expected IF.valid=1 IF.pc=31 IF.instr=0x1f87c1f
+  actual   IF.valid=1 IF.pc=31 IF.instr=0x1f87c1f
+[PASS] IF/ID captures address 31
+  expected IF/ID.valid=1 IF/ID.pc=31
+  actual   IF/ID.valid=1 IF/ID.pc=31
+[PASS] Fetch at address 32
+  expected IF.valid=1 IF.pc=32 IF.instr=0x1f87c1f
+  actual   IF.valid=1 IF.pc=32 IF.instr=0x1f87c1f
+[PASS] IF/ID captures address 32
+  expected IF/ID.valid=1 IF/ID.pc=32
+  actual   IF/ID.valid=1 IF/ID.pc=32
+[PASS] Fetch at address 33
+  expected IF.valid=1 IF.pc=33 IF.instr=0x1f87c1f
+  actual   IF.valid=1 IF.pc=33 IF.instr=0x1f87c1f
+[PASS] IF/ID captures address 33
+  expected IF/ID.valid=1 IF/ID.pc=33
+  actual   IF/ID.valid=1 IF/ID.pc=33
+[PASS] Fetch at address 34
+  expected IF.valid=1 IF.pc=34 IF.instr=0x1f87c1f
+  actual   IF.valid=1 IF.pc=34 IF.instr=0x1f87c1f
+[PASS] IF/ID captures address 34
+  expected IF/ID.valid=1 IF/ID.pc=34
+  actual   IF/ID.valid=1 IF/ID.pc=34
+[PASS] Fetch at address 35
+  expected IF.valid=1 IF.pc=35 IF.instr=0x1f87c1f
+  actual   IF.valid=1 IF.pc=35 IF.instr=0x1f87c1f
+[PASS] IF/ID captures address 35
+  expected IF/ID.valid=1 IF/ID.pc=35
+  actual   IF/ID.valid=1 IF/ID.pc=35
+[PASS] Fetch at address 36
+  expected IF.valid=1 IF.pc=36 IF.instr=0x1f87c1f
+  actual   IF.valid=1 IF.pc=36 IF.instr=0x1f87c1f
+[PASS] IF/ID captures address 36
+  expected IF/ID.valid=1 IF/ID.pc=36
+  actual   IF/ID.valid=1 IF/ID.pc=36
+[PASS] Fetch at address 37
+  expected IF.valid=1 IF.pc=37 IF.instr=0x1f87c1f
+  actual   IF.valid=1 IF.pc=37 IF.instr=0x1f87c1f
+[PASS] IF/ID captures address 37
+  expected IF/ID.valid=1 IF/ID.pc=37
+  actual   IF/ID.valid=1 IF/ID.pc=37
+[PASS] Fetch at address 38
+  expected IF.valid=1 IF.pc=38 IF.instr=0x1f87c1f
+  actual   IF.valid=1 IF.pc=38 IF.instr=0x1f87c1f
+[PASS] IF/ID captures address 38
+  expected IF/ID.valid=1 IF/ID.pc=38
+  actual   IF/ID.valid=1 IF/ID.pc=38
+[PASS] Fetch at address 39
+  expected IF.valid=1 IF.pc=39 IF.instr=0x1f87c1f
+  actual   IF.valid=1 IF.pc=39 IF.instr=0x1f87c1f
+[PASS] IF/ID captures address 39
+  expected IF/ID.valid=1 IF/ID.pc=39
+  actual   IF/ID.valid=1 IF/ID.pc=39
+[PASS] Fetch at address 40
+  expected IF.valid=1 IF.pc=40 IF.instr=0x1f87c1f
+  actual   IF.valid=1 IF.pc=40 IF.instr=0x1f87c1f
+[PASS] IF/ID captures address 40
+  expected IF/ID.valid=1 IF/ID.pc=40
+  actual   IF/ID.valid=1 IF/ID.pc=40
+[PASS] Fetch at address 41
+  expected IF.valid=1 IF.pc=41 IF.instr=0x1f87c1f
+  actual   IF.valid=1 IF.pc=41 IF.instr=0x1f87c1f
+[PASS] IF/ID captures address 41
+  expected IF/ID.valid=1 IF/ID.pc=41
+  actual   IF/ID.valid=1 IF/ID.pc=41
+[PASS] Fetch at address 42
+  expected IF.valid=1 IF.pc=42 IF.instr=0x1f87c1f
+  actual   IF.valid=1 IF.pc=42 IF.instr=0x1f87c1f
+[PASS] IF/ID captures address 42
+  expected IF/ID.valid=1 IF/ID.pc=42
+  actual   IF/ID.valid=1 IF/ID.pc=42
+[PASS] Fetch at address 43
+  expected IF.valid=1 IF.pc=43 IF.instr=0x1f87c1f
+  actual   IF.valid=1 IF.pc=43 IF.instr=0x1f87c1f
+[PASS] IF/ID captures address 43
+  expected IF/ID.valid=1 IF/ID.pc=43
+  actual   IF/ID.valid=1 IF/ID.pc=43
+[PASS] Fetch at address 44
+  expected IF.valid=1 IF.pc=44 IF.instr=0x1f87c1f
+  actual   IF.valid=1 IF.pc=44 IF.instr=0x1f87c1f
+[PASS] IF/ID captures address 44
+  expected IF/ID.valid=1 IF/ID.pc=44
+  actual   IF/ID.valid=1 IF/ID.pc=44
+[PASS] Fetch at address 45
+  expected IF.valid=1 IF.pc=45 IF.instr=0x1f87c1f
+  actual   IF.valid=1 IF.pc=45 IF.instr=0x1f87c1f
+[PASS] IF/ID captures address 45
+  expected IF/ID.valid=1 IF/ID.pc=45
+  actual   IF/ID.valid=1 IF/ID.pc=45
+[PASS] Fetch at address 46
+  expected IF.valid=1 IF.pc=46 IF.instr=0x1f87c1f
+  actual   IF.valid=1 IF.pc=46 IF.instr=0x1f87c1f
+[PASS] IF/ID captures address 46
+  expected IF/ID.valid=1 IF/ID.pc=46
+  actual   IF/ID.valid=1 IF/ID.pc=46
+[PASS] Fetch at address 47
+  expected IF.valid=1 IF.pc=47 IF.instr=0x1f87c1f
+  actual   IF.valid=1 IF.pc=47 IF.instr=0x1f87c1f
+[PASS] IF/ID captures address 47
+  expected IF/ID.valid=1 IF/ID.pc=47
+  actual   IF/ID.valid=1 IF/ID.pc=47
+[PASS] Fetch at address 48
+  expected IF.valid=1 IF.pc=48 IF.instr=0x1f87c1f
+  actual   IF.valid=1 IF.pc=48 IF.instr=0x1f87c1f
+[PASS] IF/ID captures address 48
+  expected IF/ID.valid=1 IF/ID.pc=48
+  actual   IF/ID.valid=1 IF/ID.pc=48
+[PASS] Fetch at address 49
+  expected IF.valid=1 IF.pc=49 IF.instr=0x1f87c1f
+  actual   IF.valid=1 IF.pc=49 IF.instr=0x1f87c1f
+[PASS] IF/ID captures address 49
+  expected IF/ID.valid=1 IF/ID.pc=49
+  actual   IF/ID.valid=1 IF/ID.pc=49
+[PASS] Fetch at address 50
+  expected IF.valid=1 IF.pc=50 IF.instr=0x1f87c1f
+  actual   IF.valid=1 IF.pc=50 IF.instr=0x1f87c1f
+[PASS] IF/ID captures address 50
+  expected IF/ID.valid=1 IF/ID.pc=50
+  actual   IF/ID.valid=1 IF/ID.pc=50
+[PASS] Fetch at address 51
+  expected IF.valid=1 IF.pc=51 IF.instr=0x1f87c1f
+  actual   IF.valid=1 IF.pc=51 IF.instr=0x1f87c1f
+[PASS] IF/ID captures address 51
+  expected IF/ID.valid=1 IF/ID.pc=51
+  actual   IF/ID.valid=1 IF/ID.pc=51
+[PASS] Fetch at address 52
+  expected IF.valid=1 IF.pc=52 IF.instr=0x1f87c1f
+  actual   IF.valid=1 IF.pc=52 IF.instr=0x1f87c1f
+[PASS] IF/ID captures address 52
+  expected IF/ID.valid=1 IF/ID.pc=52
+  actual   IF/ID.valid=1 IF/ID.pc=52
+[PASS] Fetch at address 53
+  expected IF.valid=1 IF.pc=53 IF.instr=0x1f87c1f
+  actual   IF.valid=1 IF.pc=53 IF.instr=0x1f87c1f
+[PASS] IF/ID captures address 53
+  expected IF/ID.valid=1 IF/ID.pc=53
+  actual   IF/ID.valid=1 IF/ID.pc=53
+[PASS] Fetch at address 54
+  expected IF.valid=1 IF.pc=54 IF.instr=0x1f87c1f
+  actual   IF.valid=1 IF.pc=54 IF.instr=0x1f87c1f
+[PASS] IF/ID captures address 54
+  expected IF/ID.valid=1 IF/ID.pc=54
+  actual   IF/ID.valid=1 IF/ID.pc=54
+[PASS] Fetch at address 55
+  expected IF.valid=1 IF.pc=55 IF.instr=0x1f87c1f
+  actual   IF.valid=1 IF.pc=55 IF.instr=0x1f87c1f
+[PASS] IF/ID captures address 55
+  expected IF/ID.valid=1 IF/ID.pc=55
+  actual   IF/ID.valid=1 IF/ID.pc=55
+[PASS] Fetch at address 56
+  expected IF.valid=1 IF.pc=56 IF.instr=0x1f87c1f
+  actual   IF.valid=1 IF.pc=56 IF.instr=0x1f87c1f
+[PASS] IF/ID captures address 56
+  expected IF/ID.valid=1 IF/ID.pc=56
+  actual   IF/ID.valid=1 IF/ID.pc=56
+[PASS] Fetch at address 57
+  expected IF.valid=1 IF.pc=57 IF.instr=0x1f87c1f
+  actual   IF.valid=1 IF.pc=57 IF.instr=0x1f87c1f
+[PASS] IF/ID captures address 57
+  expected IF/ID.valid=1 IF/ID.pc=57
+  actual   IF/ID.valid=1 IF/ID.pc=57
+[PASS] Fetch at address 58
+  expected IF.valid=1 IF.pc=58 IF.instr=0x1f87c1f
+  actual   IF.valid=1 IF.pc=58 IF.instr=0x1f87c1f
+[PASS] IF/ID captures address 58
+  expected IF/ID.valid=1 IF/ID.pc=58
+  actual   IF/ID.valid=1 IF/ID.pc=58
+[PASS] Fetch at address 59
+  expected IF.valid=1 IF.pc=59 IF.instr=0x1f87c1f
+  actual   IF.valid=1 IF.pc=59 IF.instr=0x1f87c1f
+[PASS] IF/ID captures address 59
+  expected IF/ID.valid=1 IF/ID.pc=59
+  actual   IF/ID.valid=1 IF/ID.pc=59
+[PASS] Fetch at address 60
+  expected IF.valid=1 IF.pc=60 IF.instr=0x1f87c1f
+  actual   IF.valid=1 IF.pc=60 IF.instr=0x1f87c1f
+[PASS] IF/ID captures address 60
+  expected IF/ID.valid=1 IF/ID.pc=60
+  actual   IF/ID.valid=1 IF/ID.pc=60
+[PASS] Fetch at address 61
+  expected IF.valid=1 IF.pc=61 IF.instr=0x1f87c1f
+  actual   IF.valid=1 IF.pc=61 IF.instr=0x1f87c1f
+[PASS] IF/ID captures address 61
+  expected IF/ID.valid=1 IF/ID.pc=61
+  actual   IF/ID.valid=1 IF/ID.pc=61
+[PASS] Fetch at address 62
+  expected IF.valid=1 IF.pc=62 IF.instr=0x1f87c1f
+  actual   IF.valid=1 IF.pc=62 IF.instr=0x1f87c1f
+[PASS] IF/ID captures address 62
+  expected IF/ID.valid=1 IF/ID.pc=62
+  actual   IF/ID.valid=1 IF/ID.pc=62
+[PASS] Fetch at address 63
+  expected IF.valid=1 IF.pc=63 IF.instr=0x1f87c1f
+  actual   IF.valid=1 IF.pc=63 IF.instr=0x1f87c1f
+[PASS] IF/ID captures address 63
+  expected IF/ID.valid=1 IF/ID.pc=63
+  actual   IF/ID.valid=1 IF/ID.pc=63
+[PASS] Program ends after address 63
+  expected IF.valid=0 IF/ID.valid=0
+  actual   IF.valid=0 IF/ID.valid=0
+
+=== Single LI instruction timing ===
+[PASS] Cycle 1 fetch
+  expected valid=1 WB.enable=0 r31=0x0
+  actual   valid=1 WB.enable=0 r31=0x0
+[PASS] Cycle 2 decode
+  expected valid=1 WB.enable=0 r31=0x0
+  actual   valid=1 WB.enable=0 r31=0x0
+[PASS] Cycle 3 execute
+  expected valid=1 WB.enable=0 r31=0x0
+  actual   valid=1 WB.enable=0 r31=0x0
+[PASS] Cycle 4 writeback before the commit edge
+  expected WB.enable=1 WB.rd=r31 WB.data=0xbeef r31=0x0
+  actual   WB.enable=1 WB.rd=r31 WB.data=0xbeef r31=0x0
+[PASS] LI commits at the end of cycle 4 and the pipeline drains
+  expected r31=0xbeef WB.enable=0 stage valid (IF ID EXE WB)=0000
+  actual   r31=0xbeef WB.enable=0 stage valid (IF ID EXE WB)=0000
+
+total checks = 173, errors = 0
+RESULT: PASS (Part 2 stage modules and single-instruction timing)

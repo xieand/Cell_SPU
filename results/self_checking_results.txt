@@ -1,0 +1,27 @@
+Cell SPU self-checking results
+Verilator 5.050, 2026-11-28 02:22:16 -05:00
+All 6 runs passed.
+
+ALU (alu/alu_results.txt)
+  total checks = 50032, errors = 0
+  RESULT: PASS
+
+Pipeline stages (stages/stages_results.txt)
+  total checks = 173, errors = 0
+  RESULT: PASS (Part 2 stage modules and single-instruction timing)
+
+Pipeline forwarding smoke test (pipeline/forwarding_smoke_results.txt)
+  Instruction classes retired: 4/25
+  RESULT: PASS (8 cycles, 5 instructions, 32 registers)
+
+Pipeline all-instructions test (pipeline/all_instructions_results.txt)
+  Instruction classes retired: 25/25
+  RESULT: PASS (40 cycles, 37 instructions, 32 registers)
+
+Pipeline full-buffer test (pipeline/full_buffer_results.txt)
+  Instruction classes retired: 1/25
+  RESULT: PASS (67 cycles, 64 instructions, 32 registers)
+
+Pipeline NOP fields test (pipeline/nop_fields_results.txt)
+  Instruction classes retired: 4/25
+  RESULT: PASS (8 cycles, 5 instructions, 32 registers)
