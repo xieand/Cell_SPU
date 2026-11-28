@@ -1,4 +1,4 @@
-﻿# Part 2 live demonstration
+# Part 2 live demonstration
 
 The HDL testbenches and pipeline programs were verified in Verilator 5.050. Run from the repository root with Verilator and a matching C++ build toolchain on PATH. The program binaries and expected register values are in [tb/programs](tb/programs).
 
@@ -23,4 +23,6 @@ The all-instructions VCD captures instruction loading and all 40 execution cycle
 
 The full-buffer program uses two LI instructions per register to fill all 64 instruction slots. The NOP field variant uses a raw NOP whose unused fields encode r2 and must yield the same final registers as the smoke program. [Full-buffer log](results/pipeline/full_buffer_results.txt) · [NOP-fields log](results/pipeline/nop_fields_results.txt)
 
-The pipeline block diagram and cycle-sampled waveforms are available alongside the logs. [Block diagram](results/pipeline/pipeline_block_diagram.png) · [Forwarding waveform](results/pipeline/forwarding_waveform.png) · [R4 waveform](results/pipeline/r4_waveform.png)
+The pipeline block diagram labels the interstage records and writeback paths with their RTL names. [Block diagram PDF](results/pipeline/pipeline_block_diagram.pdf) · [KiCad schematic](results/pipeline/pipeline_block_diagram.kicad_sch)
+
+The cycle-sampled waveforms are available alongside the logs. [Forwarding waveform](results/pipeline/forwarding_waveform.png) · [R4 waveform](results/pipeline/r4_waveform.png)
