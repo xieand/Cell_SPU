@@ -1,41 +1,32 @@
-# Part 2 live demonstration — Cell SPU
+# Cell SPU simulation walkthrough
 
-The goal is to assemble the provided sample program, execute the resulting 25-bit instructions on the SystemVerilog pipeline, and demonstrate that the results agree with independent expectations. Allow time to explain the processor and answer the five technical questions during the 30-minute presentation. Be ready to compile and run before entering; arrive 10 minutes before the scheduled time.
+The [sample program](#sample-program) exercises every instruction class. The [forwarding smoke test](#inspect-both-forwarding-paths) isolates a dependency that the longer program misses. You can follow the [archived smoke trace](results/pipeline/forwarding_smoke_results.txt) without installing a simulator.
 
-On December 1, 2026, the sample program passed in Active-HDL 17 Student Edition with 53 instructions, 56 execution cycles, all 25 instruction classes, and all 32 registers matching. An independent sequential calculation matched all 49 intermediate register writes and all four NOP write suppressions in the cycle-by-cycle log. The forwarding smoke test and the other three pipeline regressions also passed. The steps below generate the sample program inputs, logs, and native waveforms under `runs/`.
+| Program | Instructions | Execution cycles | What to inspect |
+| --- | ---: | ---: | --- |
+| Sample | 53 | 56 | All 25 classes, 49 writes, 4 NOPs and 32 final registers |
+| Forwarding smoke | 5 | 8 | Both forwarding paths and priority between consecutive writes to the same register |
 
-For the full instruction set, source map, and architecture details, see [README.md](README.md).
+See the [architecture](README.md#processor-architecture) and [instruction reference](README.md#instruction-encoding-and-reference) for the datapath, operand masks and encodings.
 
-## 1. Prepare the simulator
+## Prepare Active-HDL
 
-Open the Active-HDL GUI. In the Active-HDL Console, replace `C:/projects/Cell_SPU` in both arguments with the full path to your clone, using forward slashes. Build the pipeline testbench before the presentation.
+This walkthrough uses Active-HDL 17 Student Edition and Python 3.10 or newer. Run PowerShell commands from the repository root. In each Active-HDL Console command, replace both occurrences of `C:/projects/Cell_SPU` with your absolute repository path, using forward slashes.
 
 ```tcl
 do -tcl "C:/projects/Cell_SPU/tools/run_demo.do" "C:/projects/Cell_SPU" build
 ```
 
-The macro creates or opens `runs/active_hdl/cell_spu_demo.aws` and compiles the package, pipeline RTL, and `tb_mm_pipeline`. If you restart Active-HDL, reopen that workspace or rerun `build`. Rerun `build` after changing a SystemVerilog source file. Run the PowerShell commands for assembly and log inspection from the repository root with Python 3.10 or newer available.
+The [macro](tools/run_demo.do) creates or opens `runs/active_hdl/cell_spu_demo.aws` and compiles the pipeline testbench. After restarting Active-HDL, reopen the workspace or rerun `build`. Rebuild after changing SystemVerilog sources. If you edit the assembly, regenerate the binary and update the expected values before rerunning the program.
 
 ## Sample program
 
-### 2. Convert the sample program syntax without changing the instructions
+After [building the simulator workspace](#prepare-active-hdl), create the input files with the two blocks below. They replace files of the same name under `runs/ta/`. Expand each block and run it once in PowerShell.
 
-The original `test_assembly.txt` contains 53 instructions. The following is a syntax-only conversion to the dialect accepted by [`tools/assemble.py`](tools/assemble.py). Do not alter any register number, immediate value, instruction order, or NOP position. Do not insert stalls or additional instructions into this test.
+<details>
+<summary>1. Create the 53-instruction assembly file</summary>
 
-| Sample program syntax | Assembler syntax |
-| --- | --- |
-| `$0` … `$31` | `r0` … `r31` |
-| `LI $0, 0x6767, 0` (`rd, immediate, index`) | `li r0, 0, 0x6767` (`rd, index, immediate`) |
-| `SIMALW` / `SIMAHW` | `simals` / `simahs` |
-| `SIMSLW` / `SIMSHW` | `simsls` / `simshs` |
-| `SLMALW` / `SLMAHW` | `slmals` / `slmahs` |
-| `SLMSLW` / `SLMSHW` | `slmsls` / `slmshs` |
-| `MLHCU $17, $1, 5` | `mlhcu r17, r1, 5` (constant, not a register) |
-| `NOP` | `nop` (no operands) |
-
-All other mnemonics stay the same (the assembler accepts either case). R4 operands remain in `rd, rs1, rs2, rs3` order. LI index 0 identifies the rightmost 16 bits of `rd`. Register `r0` is writable in this design, not a MIPS-style constant-zero register.
-
-Run this PowerShell block from the repository root to create `runs/ta/ta_test.asm`. You can also save the assembly text inside the here-string as plain ASCII or UTF-8 without a BOM. If you prepared the sample program in advance, check that it matches this version and assemble it again in step 4.
+The [assembler](tools/assemble.py) accepts registers `r0` through `r31`. The form `li rd, index, imm16` replaces one halfword, starting with index 0 at the least significant end. R4 instructions take `rd, rs1, rs2, rs3` in that order. The final operand of `mlhcu` is a five-bit constant.
 
 ```powershell
 New-Item -ItemType Directory -Force -Path runs/ta | Out-Null
@@ -96,11 +87,12 @@ sfhs r28, r27, r8
 '@ | Set-Content -Encoding ascii runs/ta/ta_test.asm
 ```
 
-This conversion was checked instruction by instruction against the original sample program. Each assembled word was also decoded back to its original operation, register numbers, and immediate values; all 53 matched.
+</details>
 
-### 3. Create the expected final register file
+<details>
+<summary>2. Create the expected register file</summary>
 
-The 32 lines below contain the independently calculated expected result, one full 128-bit hexadecimal value per register, in order from `r0` to `r31`. The least significant 32-bit word is on the right. Save the file exactly as shown, without labels or `0x` prefixes, so the pipeline testbench can compare every register after the final WB commits.
+These 32 independently calculated hexadecimal values are in register order from `r0` through `r31`. The least significant word is on the right.
 
 ```powershell
 @'
@@ -139,11 +131,11 @@ The 32 lines below contain the independently calculated expected result, one ful
 '@ | Set-Content -Encoding ascii runs/ta/ta_test.expected
 ```
 
-Notice that `r0 = 0x6767` while `r31` remains zero. `r29` and `r30` hold four copies of the word `0x0000cdef` because of BCW. Many earlier results are overwritten (in particular `r11`–`r28`); the final register file alone cannot prove that those earlier writes were correct.
+</details>
 
-### 4. Assemble, run, and show actual output
+### Assemble and run
 
-Assemble the sample program in PowerShell and confirm that it contains exactly 53 instructions.
+In PowerShell, assemble the sample and check that the output contains 53 words of 25 bits each.
 
 ```powershell
 python tools/assemble.py runs/ta/ta_test.asm runs/ta/ta_test.bin
@@ -165,21 +157,41 @@ Read the new results in PowerShell.
 Get-Content runs/ta/ta_test_results.txt -Tail 34
 ```
 
-The assembler creates 53 lines of 25 binary digits. The first word (`li r0, 0, 0x6767`) is `0000011001110110011100000`, with LI flag `0`, index `000`, immediate `0110011101100111`, and destination `00000`. The testbench loads the words into the instruction buffer, releases reset, runs the processor, and drains all four stages. Check the coverage and result lines in the run log.
+The first word, `0000011001110110011100000`, encodes `li r0, 0, 0x6767`. The testbench loads the instruction buffer while reset is asserted, then starts execution. The run ends after the last instruction commits. Look for these two lines, separated by the 32 register values.
 
 ```text
 Instruction classes retired: 25/25
-[32 register values are printed here]
 RESULT: PASS (56 cycles, 53 instructions, 32 registers)
 ```
 
-Show both lines in the actual results file during the presentation. The program fits in 53 of 64 slots, retires 4 NOPs, and makes 49 register writes. The sample program takes 56 execution cycles (53 + 3), excluding reset and loading.
+The final state illustrates two design choices. Register `r0` holds `0x6767` because it is writable. Registers `r29` and `r30` each hold four copies of `0x0000cdef` because BCW broadcasts the low word.
 
-### 5. Check the intermediate writebacks
+### Check intermediate writebacks
 
-The log gives four lines per execution cycle, including `IF/ID/EXE/WB` PC/opcode, raw register reads, forwarding masks, EXE source addresses and operands, and `WB enable`, `rd`, and `data`. It samples before the next rising edge commits WB. With cycle numbering starting at 1, instruction PC `p` reaches WB in cycle `p + 4`.
+The sample reuses `r11` through `r28`. For example, the add at PC 25 writes `0x0000cf12` to `r21`, but CNTLZ overwrites that register at PC 45. A comparison of final registers alone would miss a wrong intermediate sum.
 
-Use this independent writeback reference. All entries matched the December 1 Active-HDL run. The PC is the zero-based instruction address. A NOP occupies a valid WB slot with `enable=0` and leaves the register file untouched.
+Each cycle occupies four log lines. The first lists the stage PCs and instructions, the next two record decode and execute operands and forwarding masks, and the last records the write enable, destination and data. Instruction PC `p` reaches writeback in cycle `p + 4`. The testbench samples before the rising edge that commits the write.
+
+```powershell
+Select-String -LiteralPath runs/ta/ta_test_results.txt -Pattern '^Cycle 29 ','^Cycle 30 ' -Context 0,3
+```
+
+In cycle 29 the first AU writes `r21` while the second AU receives that result through execute forwarding (`bypass=001`). Cycle 30 writes `0x00019d01` to `r22`. The sample trace contains 19 cycles with execute forwarding and none with decode forwarding.
+
+| WB cycles | Operation | Expected behavior |
+| --- | --- | --- |
+| 15–16, 25–26 | NOP | The four NOPs reach writeback with `enable=0`. Each occupies a valid pipeline slot. |
+| 17–18 | SIMALS, SIMAHS | Signed multiplication treats `0x89ab` as negative. The low word becomes `0xdfeb7bf0`. The next instruction adds zero because both high halfwords are zero. |
+| 33–34 | AHS | Adding −1 to −32,768 saturates at `0x8000`. Adding 32,767 to that result yields `0xffff` (−1). |
+| 41–42 | MINWS, MAXWS | `0x0000ffff` and `0x00008000` are positive when interpreted as signed 32-bit words. |
+| 45–46 | MLHCU | The two operations multiply by 5 and then 3, producing `0x05af` and `0x110d`. |
+| 49–50 | CNTLZ | The first count yields 32, 32, 32, 16 from high word to low word. Repeating the count yields 26, 26, 26, 27. |
+| 53–56 | SFWU, SFHS | Both compute `rs2 - rs1`. SFWU wraps at 32 bits and SFHS saturates each signed halfword. |
+
+<details>
+<summary>Sequential reference for all 53 writeback slots</summary>
+
+The Active-HDL trace matched these 49 writes and four disabled writes. This comparison is separate from the testbench's final register check.
 
 ```text
 PC | WB cycle | instruction | destination | expected 128-bit hex
@@ -238,31 +250,15 @@ PC | WB cycle | instruction | destination | expected 128-bit hex
 52 | 56 | sfhs   | r28 | 0000000000000000000000000000f435
 ```
 
-Useful examples to show in the sample program's Results file:
+</details>
 
-| Cycles | What to explain |
-| --- | --- |
-| 15–16, 25–26 | The four explicit NOPs are valid WB slots with `wb.enable=0`. They are not inserted stalls. |
-| 17–18 | SIMALW (`simals`) produces `r11 = …dfeb7bf0`; signed low-halfword multiplication treats `0x89ab` as negative. SIMAHW (`simahs`) receives that accumulator by EXE forwarding, and produces the same value because the high halves of its multipliers are zero here. |
-| 29–30 | AU computes `0x4567 + 0x89ab = 0xcf12` in `r21`. The next AU receives `r21` by EXE forwarding and adds `0xcdef`, producing `0x00019d01` in `r22`. |
-| 33–34 | AHS adds signed halfwords `0xffff` (-1) and `0x8000` (-32768). The underflow clamps to `0x8000`; the next AHS adds `0x7fff` (+32767), yielding `0xffff` (-1). |
-| 37–38 | BCW broadcasts `0x0000cdef` into all four words; the following BCW forwards that result. |
-| 41–42 | Signed MAXWS/MINWS compare entire 32-bit words, so `0x0000ffff` and `0x00008000` are positive here despite their signed low halfwords. |
-| 45–46 | MLHCU multiplies the low halfword of `r1` by 5 and then the forwarded low halfword of `r17` by 3; the constant field is not a source register. |
-| 49–50 | CNTLZ on `r8` returns 32 for each upper zero word, 16 for the low word `0x0000ffff`. Counting leading zeros again returns 26, 26, 26, 27 (MSW to LSW). |
-| 53–56 | SFWU and SFHS subtract `rs2 - rs1`, not the reverse. SFWU wraps at 32 bits; SFHS uses signed 16-bit saturation. |
+## Inspect both forwarding paths
 
-To jump to the adjacent AU example:
+Run the smoke case in the Active-HDL Console after `build`. This case omits `+program`, so the [testbench](tb/tb_mm_pipeline.sv) loads the default [five-instruction program](tb/programs/forwarding_smoke.asm) and enables its cycle-specific assertions.
 
-```powershell
-Select-String -LiteralPath runs/ta/ta_test_results.txt -Pattern '^Cycle 29 \|','^Cycle 30 \|' -Context 0,3
+```tcl
+do -tcl "C:/projects/Cell_SPU/tools/run_demo.do" "C:/projects/Cell_SPU" smoke
 ```
-
-In cycle 29, `wb.addr=21`, `wb.enable=1`, `exe_forwarded=001`, and EXE operand `rs1` is `…cf12`; cycle 30 writes `r22=…19d01`. The sample program run observed 19 nonzero EXE bypass masks and **no nonzero ID bypass masks**. Use the separate smoke test below to demonstrate ID forwarding; do not change the sample program to manufacture that example.
-
-## 6. Demonstrate both forwarding paths
-
-The reusable [`tb_mm_pipeline.sv`](tb/tb_mm_pipeline.sv) accepts the built-in five-instruction `forwarding_smoke` program when `+program` is omitted. This activates extra smoke-specific cycle assertions. The checked-in [assembly](tb/programs/forwarding_smoke.asm) is:
 
 ```asm
 li r1, 0, 1
@@ -272,45 +268,34 @@ nop
 bcw r3, r2
 ```
 
-Run the smoke program from the Active-HDL Console.
+Compare `runs/regression/forwarding_smoke_results.txt` with the [archived trace](results/pipeline/forwarding_smoke_results.txt). Read each three-bit mask as `rs3, rs2, rs1` from left to right.
 
-```tcl
-do -tcl "C:/projects/Cell_SPU/tools/run_demo.do" "C:/projects/Cell_SPU" smoke
-```
+| Cycle | ID bypass | EXE bypass | Observation |
+| ---: | --- | --- | --- |
+| 4 | `011` | `001` | The first LI supplies 1 to both AU inputs in decode and to the second LI in execute. |
+| 5 | `000` | `011` | Both AU inputs change to `0x00020001` in execute. All four stages are occupied. |
+| 6 | `001` | `000` | BCW captures the sum `0x00040002` in decode while NOP occupies execute. |
+| 7 | `000` | `000` | NOP disables the write port. BCW uses the value it captured in the previous cycle. |
+| 8 | `000` | `000` | BCW writes `00040002000400020004000200040002` to `r3`. |
 
-Use `runs/regression/forwarding_smoke_results.txt` and the Active-HDL waveform to explain the events below. The [archived smoke log](results/pipeline/forwarding_smoke_results.txt) also shows this sequence.
+The [execute waveform](results/pipeline/03_EXE_Forwarding_and_Pipeline_Occupancy_80-110ns.png) shows the newer value taking priority. The [decode waveform](results/pipeline/04_ID_Forwarding_NOP_and_Final_Writeback_110-150ns.png) shows why the value must be captured before the producer leaves writeback.
 
-| Cycle | Pipeline event and evidence |
+## Inspect waveforms
+
+In Active-HDL, use **File > Open** to load `runs/ta/ta_test_waveform.awc` or `runs/regression/forwarding_smoke_waveform.awc`. Keep the matching `.asdb` file beside each view. Close the waveform tab before rerunning that case because the macro replaces its previous files.
+
+The testbench clock period is 10 ns. After loading the sample, cycle 1 begins at 540 ns. The testbench samples at 541 ns and the rising edge occurs at 545 ns. Inspect 820–840 ns for the two AU instructions in cycles 29 and 30. For the smoke test, see [buffer loading](results/pipeline/01_Instruction_Buffer_Loading_0-60ns.png) and [execution](results/pipeline/02_Complete_Pipeline_Execution_60-140ns.png).
+
+| Signals | What to check |
 | --- | --- |
-| 4 | First LI in WB supplies `…0001` to the second LI in EXE (`exe_forwarded=001`) and to both AU operands in ID (`id_forwarded=011`). |
-| 5 | IF=BCW, ID=NOP, EXE=AU, WB=second LI: four valid occupied stages. AU's latched operands contain `…0001`, but EXE forwarding (`011`) selects the newer `…00020001` on both inputs. |
-| 6 | AU in WB writes `r2=…00040002`. BCW is in ID with NOP in EXE; the one-gap ID bypass (`001`) supplies the AU value before WB commits. |
-| 7 | BCW reaches EXE with the value captured in ID. The producer AU is no longer in WB; the WB slot is NOP (`enable=0`, `exe_forwarded=000`). |
-| 8 | BCW commits `r3=00040002000400020004000200040002`; final comparison passes all 32 registers. |
+| `reset`, `load_enable`, `load_addr`, `load_instr`, `program_size`, `run`, `done` | Program loading, start of fetch and final drain |
+| `if_slot`, `if_id`, `id_exe.slot`, `exe_wb.slot` | Valid bits, PCs and instruction order |
+| `reg_reads`, `id_forwarded`, `id_exe.operands` | Raw register reads and values captured after decode forwarding |
+| `exe_forwarded`, `exe_operands`, `wb`, `dut.decode.rf.regs` | Operands selected in execute, pending write and committed state |
 
-The final smoke results are `r1=00000000000000000000000000020001`, `r2=00000000000000000000000000040002`, and `r3=00040002000400020004000200040002`. The result is 8 cycles for 5 instructions.
+## Other pipeline cases
 
-- **EXE forwarding** handles a consumer directly after its producer. When the consumer was in ID, the producer was still in EXE; it obtains the new WB result in its own EXE cycle.
-- **ID forwarding** handles a consumer separated from its producer by exactly one intervening instruction. The producer is in WB while the consumer is in ID, and the register-file write commits at the same edge as the ID/EXE latch. Without ID bypass, the old operand could be captured; by the next cycle, that producer has left WB.
-- With older dependencies, the register file already contains the committed result. EXE bypass overrides the value captured in ID when a newer matching producer reaches WB.
-
-Both units instantiate [`mm_forward.sv`](rtl/mm_forward.sv). Explain the four conditions: the consumer is valid, the source is actually used, the WB producer really writes, and the source register number equals the WB destination. Only then does the multiplexer select `wb.data` instead of the stored operand. Mask bits `[2:0]` read as `rs3, rs2, rs1`; e.g., `011` forwards rs1 and rs2.
-
-## 7. Waveforms and the other regression demos
-
-In Active-HDL, select **File > Open** and open `runs/ta/ta_test_waveform.awc` for the sample or `runs/regression/forwarding_smoke_waveform.awc` for the forwarding smoke test. Each `.awc` restores the signal layout from its matching `.asdb` waveform data file. Keep both files together. Use **Waveform > Signal Browser** to find other recorded signals. Close the waveform tab before rerunning the same case so the macro can replace its files.
-
-The 10 ns clock and testbench's load schedule place the sample's execution window at 540–1100 ns. Cycle 1 starts at 540 ns, and the testbench samples at 541 ns. Cycle `C` starts at `540 + 10*(C-1)` ns, placing cycles 29–30 at 820–840 ns. The actual WB write commits at the next rising edge, 5 ns after the cycle begins. Use these signals to walk through the pipeline.
-
-- `clk`, `reset`, `run`, `done`, `program_size`, `load_enable`, `load_addr`, `load_instr` for loading and completion.
-- `if_slot`, `if_id`, `id_exe.slot`, `exe_wb.slot` (`valid`, `pc`, `instr`) for pipeline occupancy and instruction order.
-- `reg_reads[0..2]`, `id_exe.source_used`, `id_exe.source_addr[0..2]`, `id_exe.operands[0..2]` for decode and the captured operands.
-- `id_forwarded`, `exe_forwarded`, `exe_operands[0..2]` for ID and EXE data selection.
-- `wb.enable`, `wb.addr`, `wb.data` for writeback and `dut.decode.rf.regs` for committed register values when available in the viewer.
-
-### Other programs to keep ready
-
-Run these programs from the Active-HDL Console. Each case writes a separate results file in `runs/regression/`.
+The same Active-HDL workspace supports three more cases. Each writes its own log and waveform under `runs/regression/`.
 
 ```tcl
 do -tcl "C:/projects/Cell_SPU/tools/run_demo.do" "C:/projects/Cell_SPU" all_instructions
@@ -318,37 +303,8 @@ do -tcl "C:/projects/Cell_SPU/tools/run_demo.do" "C:/projects/Cell_SPU" full_buf
 do -tcl "C:/projects/Cell_SPU/tools/run_demo.do" "C:/projects/Cell_SPU" nop_fields
 ```
 
-- **All instructions:** 37 instructions, 40 cycles, 25/25 classes, 32 matching registers. In cycle 13, `simals r30, r1, r28, r29` in ID receives `rs2` (r28) from WB (`010`). In cycle 14, EXE receives `rs3` (r29) from WB (`100`) and retains the earlier ID result. In cycle 15, WB writes r30. Cycle 34 demonstrates MLHCU using immediate 31 while WB writes r31. The source-use mask is `001`, which prevents a false bypass. Open `runs/regression/all_instructions_waveform.awc` to see execution at 380–780 ns and the R4 example at 500–530 ns. [Archived all-instructions log](results/pipeline/all_instructions_results.txt).
-- **Full instruction buffer:** 64 LI instructions (two per register), 67 cycles. Demonstrate the last slot at PC 63 without wrapping to PC 0. [Full-buffer log](results/pipeline/full_buffer_results.txt).
-- **NOP fields:** A raw NOP has unused register bits matching r2. No false bypass or register write occurs; final values equal the smoke program's golden file after 8 cycles. [NOP-fields log](results/pipeline/nop_fields_results.txt).
-
-Existing figures and reports: [instruction buffer loading](results/pipeline/01_Instruction_Buffer_Loading_0-60ns.png) · [complete pipeline execution](results/pipeline/02_Complete_Pipeline_Execution_60-140ns.png) · [EXE forwarding and occupancy](results/pipeline/03_EXE_Forwarding_and_Pipeline_Occupancy_80-110ns.png) · [ID forwarding, NOP and WB](results/pipeline/04_ID_Forwarding_NOP_and_Final_Writeback_110-150ns.png) · [block diagram PDF](results/pipeline/pipeline_block_diagram.pdf) · [KiCad schematic](results/pipeline/pipeline_block_diagram.kicad_sch) · [Part 2 report](reports/ESE345_Part2_Report.docx).
-
-## 8. Quick instruction review
-
-Use the complete [encoding and instruction tables](README.md#instruction-encoding-and-reference) when asked about opcode bits. In words:
-
-- **LI:** replaces one halfword of the old destination, keeping the other 112 bits; reads rd and needs forwarding if another LI just wrote it.
-- **R4:** `simals`, `simahs`, `simsls`, `simshs` use signed 16 × 16 products accumulating into four 32-bit lanes. `slmals`, `slmahs`, `slmsls`, `slmshs` use signed 32 × 32 products accumulating into two 64-bit lanes. High/low selects the multiplicands; subtract means `rs1 - product`; all modes saturate.
-- **Arithmetic/compare:** `absdb` gives per-byte absolute difference; `au` wraps four unsigned sums; `ahs` saturates eight signed halfword sums; `maxws`/`minws` compare signed words; `sfwu` and `sfhs` subtract rs1 from rs2, wrapping or saturating respectively.
-- **Multiply:** `mlhu` multiplies the unsigned low halfwords of corresponding words. `mlhcu` instead uses a five-bit unsigned constant (0–31) for each low halfword.
-- **Bitwise/data movement:** `and` and `or` operate on all bits; `bcw` copies the least significant word into four words; `rotw` rotates each word right by the corresponding rs2 word's low five bits.
-- **Bit counts:** `cnt1w` counts set bits; `cntlz` counts zeros above the highest set bit. Both return a zero-extended 32-bit count per word.
-- **NOP:** valid instruction and retires, but writes nothing; no register inputs are used.
-
-## 9. Five practice questions
-
-1. **Describe the four stages and pipeline performance.** IF fetches and increments PC; ID decodes/reads/forwards; EXE forwards and evaluates the combinational ALU; WB commits. The interstage records are `if_id`, `id_exe`, and `exe_wb`. Four-stage no-stall execution is `N+3` cycles: 56 for the sample program; average CPI = 56/53 ≈ 1.06, throughput approaches one instruction per cycle. Compared to an illustrative non-overlapped four-cycle-per-instruction execution, the cycle-count speedup is 212/56 ≈ 3.79×, not a measured hardware speedup.
-2. **Why are both forwarding stages needed?** Adjacent RAW dependencies use EXE forwarding; one-gap RAW dependencies use ID forwarding to avoid capturing a stale value at the WB commit edge. A newer EXE bypass overrides older ID-captured data (smoke cycles 4–5). In-order reads/writes prevent WAR/WAW ordering hazards; no branch or variable-latency load exists in this subset.
-3. **What prevents a false bypass?** The source-use mask tells whether each operand is legal: `000` for NOP, `001` for LI/unary/MLHCU, `011` for other R3, `111` for R4. MLHCU's encoded `rs2` bits are a constant, and LI remaps the old `rd` to source 0. Although the physical register file exposes three read ports, only used operands may be forwarded. WB also requires a valid writing instruction.
-4. **How do SIMD, saturation, and the bit-count loops work?** A 128-bit register can be sixteen bytes, eight halfwords, four words, or two longwords, depending on the opcode. Lane arithmetic is independent. The combinational loops describe work within one EXE stage. Saturation uses one extra signed bit; if the top two bits differ, the result overflowed and clamps to the appropriate limit. For CNTLZ, initialize a 6-bit counter to 32, scan from LSB to MSB and replace it with `31-k` for every set bit; the highest set bit wins. If the word is zero, 32 remains. `{26'b0, n}` makes a full 32-bit word.
-5. **How do you know the result is correct, and what are the limits?** Compare all 32 register values against the independent `.expected` file; show stage PCs, forwarding masks, write controls, `25/25` retirement, and the final PASS. Explain that overwritten register values require the intermediate trace. The separate ALU and stage tests cover additional operand/edge cases. This is a fixed 64-slot, single-issue, no-branch, no-data-memory subset verified by functional simulation, not a timing-closed implementation of the full Cell SPU.
-
-## 10. Pre-presentation checklist
-
-- Arrive 10 minutes early with Python and Active-HDL ready. Compile the pipeline testbench and rehearse the sample and forwarding smoke runs before the allotted 30 minutes.
-- Have the original sample program, its unchanged instruction sequence in `runs/ta/ta_test.asm`, and the independent `ta_test.expected` ready. Assemble live; confirm 53 25-bit words.
-- Execute the newly assembled program and open the actual sample program Results file; confirm 25/25 classes, 56 cycles, 53 instructions, and all 32 registers passing.
-- Show two intermediate writes (e.g., AU and AHS) and the valid NOP/write-enable behavior. Open the sample program waveform for EXE forwarding, then the smoke log/waveform for ID forwarding and newer-value priority.
-- Keep the [full regression summary](results/self_checking_results.txt), [ALU log](results/alu/alu_results.txt), [stage log](results/stages/stages_results.txt), [all-instructions log](results/pipeline/all_instructions_results.txt), and pipeline block diagram open as backup evidence.
-- Be prepared to explain the three encoding formats, the 25 instruction classes, register masks, lane widths, saturation, forwarding and pipeline timing from [README.md](README.md).
+| Case | Trace detail |
+| --- | --- |
+| [All instructions](results/pipeline/all_instructions_results.txt) | In cycles 13 and 14, `simals r30, r1, r28, r29` receives `r28` in decode (`010`) and `r29` in execute (`100`). In cycle 34, MLHCU uses immediate 31 while WB writes `r31`. Its `001` source mask prevents a false bypass. |
+| [Full buffer](results/pipeline/full_buffer_results.txt) | The processor executes 64 LI instructions, two per register, in 67 cycles. No valid fetch follows PC 63. |
+| [NOP fields](results/pipeline/nop_fields_results.txt) | A NOP encodes unused fields matching `r2`. The pipeline ignores them and produces the same final state as the smoke test. |
